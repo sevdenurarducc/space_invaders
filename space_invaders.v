@@ -21,11 +21,14 @@
 `include "renderer.v"
 `include "score.v"
 
-module top(clk, reset, hsync, vsync, rgb);
+module top(clk, reset, hsync, vsync, rgb, switches_p1);
 
   input clk, reset;
+  input [7:0] switches_p1;
+
   output hsync, vsync;
   output [2:0] rgb;
+
   wire display_on;
   wire [8:0] hpos;
   wire [8:0] vpos;
@@ -40,13 +43,75 @@ module top(clk, reset, hsync, vsync, rgb);
     .vpos(vpos)
   );
 
+  // ---- Mine - Tur 2: frame tick bağlantısı ----
+
+  wire frame_tick;
+
+  frame_tick frame_tick_inst(
+    .clk(clk),
+    .reset(reset),
+    .hpos(hpos),
+    .vpos(vpos),
+    .tick(frame_tick)
+  );
+
+  // ---- Mine - Tur 2: tuşlar ----
+
+  wire btn_left  = switches_p1[0];
+  wire btn_right = switches_p1[1];
+  wire btn_fire  = switches_p1[4];
+
+  // ---- Mine - Tur 2: ateş tuşu ----
+  // fire_pulse Tur 5'te mermiye bağlanacak.
+
+  wire btn_fire_db, fire_pulse;
+
+  debounce fire_db(
+    .clk(clk),
+    .in(btn_fire),
+    .out(btn_fire_db)
+  );
+
+  edge_detect fire_ed(
+    .clk(clk),
+    .in(btn_fire_db),
+    .pulse(fire_pulse)
+  );
+
+  // ---- Mine - Tur 2: gemi ----
+
+  wire [7:0] player_x;
+  wire ship_on;
+
+  player player_inst(
+    .clk(clk),
+    .reset(reset),
+    .frame_tick(frame_tick),
+    .btn_left(btn_left),
+    .btn_right(btn_right),
+    .hpos(hpos),
+    .vpos(vpos),
+    .player_x(player_x),
+    .ship_on(ship_on)
+  );
+
   // TODO (Tur 2-9): modüller sırası gelince buraya bağlanacak.
 
   // Zemin çizgisi: uzaylılar bu satıra inerse oyun biter (aliens_landed).
   // GEÇİCİ — Tur 4'te renderer'a taşınacak.
-  localparam [8:0] GROUND_Y = 9'd230;
-  wire ground_gfx = display_on && (vpos == GROUND_Y || vpos == GROUND_Y + 9'd1);
 
-  assign rgb = ground_gfx ? 3'b010 : 3'b000;   // {b,g,r}: yeşil zemin, siyah arka plan
+  localparam [8:0] GROUND_Y = 9'd230;
+
+  wire ground_gfx = display_on &&
+                    (vpos == GROUND_Y ||
+                     vpos == GROUND_Y + 9'd1);
+
+  // ---- Mine - Tur 2: gemiyi ekranda göster ----
+  // GEÇİCİ — Tur 4'te renderer'a taşınacak.
+
+  assign rgb = !display_on ? 3'b000 :
+               ship_on     ? 3'b010 :
+               ground_gfx  ? 3'b110 :
+                             3'b000;
 
 endmodule
