@@ -5,15 +5,17 @@
     player.v — sahibi: Mine — Tur 2
     Ne yapar : Gemiyi sola/saga hareket ettirir,
                gemi pikselini uretir.
-    Girisler : clk, reset, frame_tick,
+    Girisler : clk, reset, frame_tick, playing,
                btn_left, btn_right, hpos, vpos
     Cikislar : player_x, ship_on
     Notlar   : Gemi 16x8 piksel.
+               Sadece frame_tick=1 ve playing=1 iken hareket eder.
                Hareket sinirlari 8..232.
 */
 
 module player(
     input wire clk, reset, frame_tick,
+    input wire playing,          // game_fsm: PLAY durumunda 1
     input wire btn_left, btn_right,
     input wire [8:0] hpos, vpos,
     output reg [7:0] player_x,
@@ -31,7 +33,7 @@ module player(
         if (reset)
             player_x <= X_START;
 
-        else if (frame_tick) begin
+        else if (frame_tick && playing) begin
 
             if (btn_left && !btn_right &&
                 player_x > X_MIN)

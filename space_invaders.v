@@ -87,6 +87,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .clk(clk),
     .reset(reset),
     .frame_tick(frame_tick),
+    .playing(1'b1),   // GEÇİCİ: game_fsm bağlanınca .playing(playing) olacak
     .btn_left(btn_left),
     .btn_right(btn_right),
     .hpos(hpos),
