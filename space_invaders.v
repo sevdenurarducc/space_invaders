@@ -97,6 +97,41 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
   );
 
   // TODO (Tur 2-9): modüller sırası gelince buraya bağlanacak.
+  
+  // ---- Şefikullah - Tur 3: uzaylı formasyonu ----
+    
+ 
+  wire signed [8:0] form_x;
+  wire [7:0] form_y;
+  wire [31:0] alive;
+  wire [5:0] aliens_left;
+  wire in_alien;
+  wire [1:0] alien_row;
+  wire [2:0] alien_col;
+  wire [3:0] sub_x, sub_y;
+
+  alien_formation aliens_inst(
+    .clk(clk),
+    .reset(reset),
+    .frame_tick(frame_tick),
+    .playing(1'b1),
+    .new_game(1'b0),
+    .next_level(1'b0),
+    .kill(1'b0),
+.kill_index(5'd0),
+    .hpos(hpos),
+    .vpos(vpos),
+    .form_x(form_x),
+    .form_y(form_y),
+    .alive(alive),
+    .aliens_left(aliens_left),
+    .in_alien(in_alien),
+    .alien_row(alien_row),
+    .alien_col(alien_col),
+    .sub_x(sub_x),
+    .sub_y(sub_y)
+  );
+
 
   // Zemin çizgisi: uzaylılar bu satıra inerse oyun biter (aliens_landed).
   // GEÇİCİ — Tur 4'te renderer'a taşınacak.
@@ -111,8 +146,9 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
   // GEÇİCİ — Tur 4'te renderer'a taşınacak.
 
   assign rgb = !display_on ? 3'b000 :
-               ship_on     ? 3'b010 :
-               ground_gfx  ? 3'b110 :
-                             3'b000;
+             ship_on     ? 3'b010 :
+             in_alien    ? 3'b111 :
+             ground_gfx  ? 3'b110 :
+                           3'b000;
 
 endmodule

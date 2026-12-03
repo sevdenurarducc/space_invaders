@@ -12,7 +12,8 @@ module alien_bullet(
   input  wire        playing,         // game_fsm: PLAY durumunda 1
   input  wire        hit,
   input  wire [7:0]  rnd,
-  input  wire [7:0]  form_x, form_y,
+  input wire signed [8:0] form_x,
+  input wire [7:0] form_y,
   input  wire [31:0] alive,
   input  wire [8:0]  hpos, vpos,
   output wire        active,
