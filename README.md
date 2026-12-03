@@ -14,7 +14,7 @@ bir önceki kişinin bıraktığı kodu alır, kendi parçasını ekler ve bir s
 ## Oyun kuralları
 
 - Ekranın üstünde **4 satır × 8 sütun = 32 uzaylı** bulunur.
-- Uzaylılar sağa sola birlikte hareket eder; kenara değince bir adım aşağı inerler, azaldıkça hızlanırlar.
+- Uzaylılar sağa sola birlikte hareket eder; en dıştaki canlı uzaylılar kenara değince bir adım aşağı inerler, azaldıkça hızlanırlar.
 - Oyuncu ekranın altındaki gemiyi sola/sağa hareket ettirir ve ateş eder.
 - **Aynı anda ekranda yalnızca tek oyuncu mermisi** olabilir; mermi bir şeye çarpmadan veya ekrandan çıkmadan yeniden ateş edilemez.
 - Puanlar: **üst satır 30, ikinci satır 20, alttaki iki satır 10** puan.
@@ -57,7 +57,7 @@ sunumda anlatacağı en az bir FSM'si var.
 |---|---|---|---|---|
 | 1 | 24–27 Kas | Sevde | Kurulum, GitHub, iskelet dosyalar, sinyal tablosu, oyun kuralları, frame_tick, game_fsm | Proje derleniyor, zemin çizgisi |
 | 2 | 28–30 Kas | Mine | edge_detect, debounce, player (hareket + gemi çizimi) | Tuşla hareket eden gemi |
-| 3 | 1–3 Ara | Şefikullah | alien_formation + hareket FSM'si + hızlanma | Hareket eden 32 kare |
+| 3 | 1–3 Ara | Şefikullah | alien_formation + hareket FSM'si + hızlanma + dinamik sınır kontrolü | Hareket eden 32 kare |
 | 4 | 4–6 Ara | Alperen | sprite_rom, renderer: gerçek sprite'lar, zemin, renkler | Gerçek görünümlü gemi + uzaylılar |
 | 5 | 7–8 Ara | Mine | Oyuncu mermisi FSM'si + çizimi | Gemi ateş ediyor |
 | 6 | 9–12 Ara | Sevde | collision, uzaylı ölümü, lives, game_fsm'nin tüm akışı | **Oynanabilir oyun** |
@@ -175,7 +175,7 @@ Tur sahibi bir portu gerektiğinde değiştirebilir, ama değişikliği bu tablo
 | `player_x`, `ship_on` | 8, 1 | Mine → Sevde, Alperen | Gemi konumu (sol kenar) ve pikseli |
 | `pb_active`, `pb_x`, `pb_y`, `bullet_on` | 1, 8, 8, 1 | Mine → Sevde, Alperen | Oyuncu mermisi |
 | `pb_hit` | 1 | Sevde → Mine | Mermi bir şeye çarptı |
-| `form_x`, `form_y`, `alive`, `aliens_left` | 9 (signed), 8, 32, 6 | Şefikullah → Sevde, Alperen | Formasyon (`form_x` işaretli, `alive` bit = satır×8 + sütun) |
+| `form_x`, `form_y`, `alive`, `aliens_left` | 9 (signed), 8, 32, 6 | Şefikullah → Sevde, Alperen | Formasyon (`form_x` negatif olabilir; signed aritmetik kullanılmalıdır. `alive` bit = satır×8 + sütun) |
 | `in_alien`, `alien_row/col`, `sub_x/y` | 1, 2, 3, 4, 4 | Şefikullah → Alperen | Pikselin hangi uzaylıda olduğu |
 | `kill`, `kill_index` | 1, 5 | Sevde → Şefikullah, Alperen | Vurulan uzaylı (skor da artar) |
 | `ab_active`, `ab_x`, `ab_y`, `ab_on` | 1, 8, 8, 1 | Şefikullah → Sevde, Alperen | Uzaylı mermisi |
@@ -189,20 +189,7 @@ Plandaki Ek A'ya göre eklenenler: `playing` (player, bullet, alien_formation, a
 Durum kodları `game_fsm.v` içinde `` `GS_TITLE `` 0, `` `GS_PLAY `` 1, `` `GS_PLAYER_HIT `` 2,
 `` `GS_LEVEL_CLEAR `` 3, `` `GS_GAME_OVER `` 4 olarak tanımlı.
 
-### Tur 3 — Dinamik formasyon sınırları
 
-Canlı uzaylı sütunlarına göre sağ ve sol hareket
-sınırları dinamik olarak hesaplanır.
-
-Sol taraftaki boş sütunlar nedeniyle formasyonun
-başlangıç koordinatı negatif olabilir.
-
-Bu nedenle `form_x`, 8 bit unsigned yerine
-9 bit signed olarak güncellenmiştir.
-
-`collision.v` ve `alien_bullet.v` modüllerinde
-`form_x` ile yapılan hesaplamalarda signed
-aritmetik kullanılmalıdır.
 
 ### Sabitler
 
