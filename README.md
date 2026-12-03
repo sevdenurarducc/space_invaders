@@ -175,7 +175,7 @@ Tur sahibi bir portu gerektiğinde değiştirebilir, ama değişikliği bu tablo
 | `player_x`, `ship_on` | 8, 1 | Mine → Sevde, Alperen | Gemi konumu (sol kenar) ve pikseli |
 | `pb_active`, `pb_x`, `pb_y`, `bullet_on` | 1, 8, 8, 1 | Mine → Sevde, Alperen | Oyuncu mermisi |
 | `pb_hit` | 1 | Sevde → Mine | Mermi bir şeye çarptı |
-| `form_x`, `form_y`, `alive`, `aliens_left` | 8, 8, 32, 6 | Şefikullah → Sevde, Alperen | Formasyon (`alive` bit = satır×8 + sütun) |
+| `form_x`, `form_y`, `alive`, `aliens_left` | 9 (signed), 8, 32, 6 | Şefikullah → Sevde, Alperen | Formasyon (`form_x` işaretli, `alive` bit = satır×8 + sütun) |
 | `in_alien`, `alien_row/col`, `sub_x/y` | 1, 2, 3, 4, 4 | Şefikullah → Alperen | Pikselin hangi uzaylıda olduğu |
 | `kill`, `kill_index` | 1, 5 | Sevde → Şefikullah, Alperen | Vurulan uzaylı (skor da artar) |
 | `ab_active`, `ab_x`, `ab_y`, `ab_on` | 1, 8, 8, 1 | Şefikullah → Sevde, Alperen | Uzaylı mermisi |
@@ -188,6 +188,21 @@ Plandaki Ek A'ya göre eklenenler: `playing` (player, bullet, alien_formation, a
 `next_level` (alien_formation), `aliens_landed` (collision → game_fsm).
 Durum kodları `game_fsm.v` içinde `` `GS_TITLE `` 0, `` `GS_PLAY `` 1, `` `GS_PLAYER_HIT `` 2,
 `` `GS_LEVEL_CLEAR `` 3, `` `GS_GAME_OVER `` 4 olarak tanımlı.
+
+### Tur 3 — Dinamik formasyon sınırları
+
+Canlı uzaylı sütunlarına göre sağ ve sol hareket
+sınırları dinamik olarak hesaplanır.
+
+Sol taraftaki boş sütunlar nedeniyle formasyonun
+başlangıç koordinatı negatif olabilir.
+
+Bu nedenle `form_x`, 8 bit unsigned yerine
+9 bit signed olarak güncellenmiştir.
+
+`collision.v` ve `alien_bullet.v` modüllerinde
+`form_x` ile yapılan hesaplamalarda signed
+aritmetik kullanılmalıdır.
 
 ### Sabitler
 
