@@ -114,10 +114,10 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .clk(clk),
     .reset(reset),
     .frame_tick(frame_tick),
-    .playing(1'b1),
-    .new_game(1'b0),
-    .next_level(1'b0),
-    .kill(1'b0),
+    .playing(1'b1),     // GEÇİCİ: Tur 6
+    .new_game(1'b0),    // GEÇİCİ: Tur 6
+    .next_level(1'b0),  // GEÇİCİ: Tur 6
+    .kill(1'b0),        // GEÇİCİ: Tur 6
 .kill_index(5'd0),
     .hpos(hpos),
     .vpos(vpos),

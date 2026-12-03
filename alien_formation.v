@@ -5,13 +5,22 @@
 /*
   alien_formation.v — sahibi: Şefikullah — Tur 3, 7
 
-  Ne yapar : 4x8 uzayli formasyonu, hareket FSM'si,
-             hizlanma ve dinamik sinir kontrolu.
+  Ne yapar : 4x8 uzaylı formasyonu, hareket FSM'si,
+             hızlanma ve dinamik sınır kontrolü.
 
-  Notlar   : Hucre 16x16, uzayli 8x8.
-             Indeks = satir*8 + sutun.
-             form_x signed 9 bit.
-             Sinirlar canli sutunlara gore hesaplanir.
+  Girişler : clk, reset, frame_tick, playing,
+             new_game, next_level, kill,
+             kill_index, hpos, vpos.
+
+  Çıkışlar : form_x, form_y, alive, aliens_left,
+             in_alien, alien_row, alien_col,
+             sub_x, sub_y.
+
+  Notlar   : Hücre 16x16, uzaylı 8x8.
+             İndeks = satır*8 + sütun.
+             form_x 9 bit signed.
+             Hız = aliens_left/4 + 1 karede bir adım.
+             Sınırlar canlı sütunlara göre hesaplanır.
 */
 
 module alien_formation(
