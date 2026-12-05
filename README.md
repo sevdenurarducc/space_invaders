@@ -196,7 +196,7 @@ Durum kodları `game_fsm.v` içinde `` `GS_TITLE `` 0, `` `GS_PLAY `` 1, `` `GS_
 | İsim | Değer | Nerede | Açıklama |
 |---|---|---|---|
 | `V_DISPLAY` | 240 | frame_tick, hvsync_generator | Görünür satır sayısı |
-| `GROUND_Y` | 230 | space_invaders.v (geçici) | Zemin çizgisi satırı |
+| `GROUND_Y` | 230 | renderer.v | Zemin çizgisi satırı (2 satır kalınlık) |
 | `WAIT_FRAMES` | 120 | game_fsm | PLAYER_HIT / LEVEL_CLEAR / GAME_OVER bekleme süresi (≈2 s) |
 
 ## Son test listesi (Tur 9)
