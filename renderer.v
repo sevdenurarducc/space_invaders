@@ -16,6 +16,7 @@ module renderer(
   input  wire        in_alien,
   input  wire [1:0]  alien_row,
   input  wire [3:0]  sub_x, sub_y,
+  input  wire        alien_frame,
   input  wire        ship_on, bullet_on, ab_on,
   input  wire [15:0] score_bcd,
   input  wire [1:0]  lives,
@@ -29,6 +30,7 @@ module renderer(
   sprite_rom aliens_gfx(
     .alien_type(alien_type),
     .row(sub_y[2:0]),
+    .frame_select(alien_frame),
     .bits(alien_bits)
   );
 

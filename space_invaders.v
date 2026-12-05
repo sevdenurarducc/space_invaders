@@ -142,6 +142,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .alien_row(alien_row),
     .sub_x(sub_x),
     .sub_y(sub_y),
+    .alien_frame(form_x[1]),
     .ship_on(ship_on),
     .bullet_on(1'b0),    // Tur 5
     .ab_on(1'b0),        // Tur 7
