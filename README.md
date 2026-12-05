@@ -177,6 +177,7 @@ Tur sahibi bir portu gerektiğinde değiştirebilir, ama değişikliği bu tablo
 | `pb_hit` | 1 | Sevde → Mine | Mermi bir şeye çarptı |
 | `form_x`, `form_y`, `alive`, `aliens_left` | 9 (signed), 8, 32, 6 | Şefikullah → Sevde, Alperen | Formasyon (`form_x` negatif olabilir; signed aritmetik kullanılmalıdır. `alive` bit = satır×8 + sütun) |
 | `in_alien`, `alien_row/col`, `sub_x/y` | 1, 2, 3, 4, 4 | Şefikullah → Alperen | Pikselin hangi uzaylıda olduğu |
+| `alien_frame` | 1 | `form_x[1]` → renderer | Uzaylı animasyon karesi, her yatay adımda değişir |
 | `kill`, `kill_index` | 1, 5 | Sevde → Şefikullah, Alperen | Vurulan uzaylı (skor da artar) |
 | `ab_active`, `ab_x`, `ab_y`, `ab_on` | 1, 8, 8, 1 | Şefikullah → Sevde, Alperen | Uzaylı mermisi |
 | `player_hit`, `lives` | 1, 2 | Sevde → hepsi | Gemi vuruldu, kalan can |
