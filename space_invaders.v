@@ -133,22 +133,22 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
   );
 
 
-  // Zemin çizgisi: uzaylılar bu satıra inerse oyun biter (aliens_landed).
-  // GEÇİCİ — Tur 4'te renderer'a taşınacak.
-
-  localparam [8:0] GROUND_Y = 9'd230;
-
-  wire ground_gfx = display_on &&
-                    (vpos == GROUND_Y ||
-                     vpos == GROUND_Y + 9'd1);
-
-  // ---- Mine - Tur 2: gemiyi ekranda göster ----
-  // GEÇİCİ — Tur 4'te renderer'a taşınacak.
-
-  assign rgb = !display_on ? 3'b000 :
-             ship_on     ? 3'b010 :
-             in_alien    ? 3'b111 :
-             ground_gfx  ? 3'b110 :
-                           3'b000;
+    // ---- Alperen - Tur 4: görüntü katmanları ----
+  renderer renderer_inst(
+    .hpos(hpos),
+    .vpos(vpos),
+    .display_on(display_on),
+    .in_alien(in_alien),
+    .alien_row(alien_row),
+    .sub_x(sub_x),
+    .sub_y(sub_y),
+    .ship_on(ship_on),
+    .bullet_on(1'b0),    // Tur 5
+    .ab_on(1'b0),        // Tur 7
+    .score_bcd(16'h0000), // Tur 8
+    .lives(2'd3),         // Tur 6
+    .state(3'd1),         // Tur 6: GS_PLAY
+    .rgb(rgb)
+  );
 
 endmodule
