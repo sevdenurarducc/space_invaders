@@ -55,6 +55,14 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .tick(frame_tick)
   );
 
+  // ---- Sevde - Tur 5: oyun durumu, can ve çarpışma sinyalleri ----
+  wire [2:0] state;
+  wire       new_game, playing, next_level;
+  wire [1:0] lives;
+  wire       kill;
+  wire [4:0] kill_index;
+  wire       pb_hit, player_hit, aliens_landed;
+
   // ---- Mine - Tur 2: tuşlar ----
 
   wire btn_left  = switches_p1[0];
@@ -87,7 +95,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .clk(clk),
     .reset(reset),
     .frame_tick(frame_tick),
-    .playing(1'b1),   // GEÇİCİ: game_fsm bağlanınca .playing(playing) olacak
+    .playing(playing),
     .btn_left(btn_left),
     .btn_right(btn_right),
     .hpos(hpos),
@@ -114,11 +122,11 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .clk(clk),
     .reset(reset),
     .frame_tick(frame_tick),
-    .playing(1'b1),     // GEÇİCİ: Tur 6
-    .new_game(1'b0),    // GEÇİCİ: Tur 6
-    .next_level(1'b0),  // GEÇİCİ: Tur 6
-    .kill(1'b0),        // GEÇİCİ: Tur 6
-.kill_index(5'd0),
+    .playing(playing),
+    .new_game(new_game),
+    .next_level(next_level),
+    .kill(kill),
+    .kill_index(kill_index),
     .hpos(hpos),
     .vpos(vpos),
     .form_x(form_x),
@@ -130,6 +138,40 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .alien_col(alien_col),
     .sub_x(sub_x),
     .sub_y(sub_y)
+  );
+
+  // ---- Sevde - Tur 5: ana oyun FSM'si ----
+  game_fsm fsm_inst(
+    .clk(clk), .reset(reset), .frame_tick(frame_tick),
+    .start_btn(fire_pulse),             // Space: başlık ekranında oyunu başlatır
+    .player_hit(player_hit),
+    .aliens_landed(aliens_landed),
+    .aliens_left(aliens_left),
+    .lives(lives),
+    .state(state), .new_game(new_game),
+    .playing(playing), .next_level(next_level)
+  );
+
+  // ---- Sevde - Tur 5: canlar ----
+  lives lives_inst(
+    .clk(clk), .reset(reset), .new_game(new_game),
+    .player_hit(player_hit && playing),   // sadece PLAY'deki vuruş can götürür
+    .lives(lives)
+  );
+
+  // ---- Sevde - Tur 5: çarpışmalar ----
+  collision collision_inst(
+    .clk(clk), .frame_tick(frame_tick),
+    .pb_active(1'b0),                   // GEÇİCİ: Tur 6'da Mine pb_active'i bağlayacak
+    .pb_x(8'd0), .pb_y(8'd0),           // GEÇİCİ: Tur 6'da Mine pb_x, pb_y
+    .form_x(form_x), .form_y(form_y), .alive(alive),
+    .ab_active(1'b0),                   // GEÇİCİ: Tur 7'de Şefikullah
+    .ab_x(8'd0), .ab_y(8'd0),           // GEÇİCİ: Tur 7'de Şefikullah
+    .player_x(player_x),
+    .kill(kill), .kill_index(kill_index),
+    .pb_hit(pb_hit),                    // Tur 6'da Mine bullet'ın hit girişine verecek
+    .player_hit(player_hit),
+    .aliens_landed(aliens_landed)
   );
 
 
@@ -147,8 +189,8 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .bullet_on(1'b0),    // Tur 5
     .ab_on(1'b0),        // Tur 7
     .score_bcd(16'h0000), // Tur 8
-    .lives(2'd3),         // Tur 6
-    .state(3'd1),         // Tur 6: GS_PLAY
+    .lives(lives),
+    .state(state),
     .rgb(rgb)
   );
 
