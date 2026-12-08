@@ -59,8 +59,8 @@ sunumda anlatacağı en az bir FSM'si var.
 | 2 | 28–30 Kas | Mine | edge_detect, debounce, player (hareket + gemi çizimi) | Tuşla hareket eden gemi |
 | 3 | 1–3 Ara | Şefikullah | alien_formation + hareket FSM'si + hızlanma + dinamik sınır kontrolü | Hareket eden 32 kare |
 | 4 | 4–6 Ara | Alperen | sprite_rom, renderer: gerçek sprite'lar, zemin, renkler | Gerçek görünümlü gemi + uzaylılar |
-| 5 | 7–8 Ara | Mine | Oyuncu mermisi FSM'si + çizimi | Gemi ateş ediyor |
-| 6 | 9–12 Ara | Sevde | collision, uzaylı ölümü, lives, game_fsm'nin tüm akışı | **Oynanabilir oyun** |
+| 5 | 7–9 Ara | Sevde | collision, lives, game_fsm'nin bağlanması (başlık → oyun → GAME OVER akışı) | Space ile başlayan oyun, uzaylılar inince GAME OVER |
+| 6 | 10–12 Ara | Mine | Oyuncu mermisi FSM'si + çizimi, collision'a bağlanması | **Oynanabilir oyun**: gemi ateş ediyor, uzaylılar ölüyor |
 | 7 | 13–14 Ara | Şefikullah | Uzaylı mermileri + lfsr, seviye geçişi | Uzaylılar ateş ediyor, yeni dalga |
 | 8 | 15–16 Ara | Alperen | score (BCD), skor/can yazısı, başlık ve GAME OVER ekranları | Tam görünümlü oyun |
 | 9 | 17–18 Ara | Sevde | Uçtan uca test, hata düzeltme, **kod dondurma** | Son sürüm |
@@ -118,15 +118,15 @@ github.com'da **Add file → Upload files** ile yükleyin.
 
 | Dosya | İçerik | Sahibi | Tur |
 |---|---|---|---|
-| `space_invaders.v` | Ana dosya: tüm modülleri bağlar (planda adı `space_invaders_top.v`) | Sevde | 1, 6, 9 |
+| `space_invaders.v` | Ana dosya: tüm modülleri bağlar (planda adı `space_invaders_top.v`) | Sevde | 1, 5, 9 |
 | `hvsync_generator.v` | Hazır görüntü senkron modülü | — | 1 |
 | `frame_tick.v` | Karede bir kez 1 olan darbe | Sevde | 1 |
-| `game_fsm.v` | Ana oyun FSM'si | Sevde | 1, 6 |
-| `collision.v` | Çarpışmalar | Sevde | 6 |
-| `lives.v` | Can sayacı | Sevde | 6 |
+| `game_fsm.v` | Ana oyun FSM'si | Sevde | 1, 5 |
+| `collision.v` | Çarpışmalar | Sevde | 5 |
+| `lives.v` | Can sayacı | Sevde | 5 |
 | `edge_detect.v`, `debounce.v` | Tuş darbesi, titreşim temizleme | Mine | 2 |
 | `player.v` | Gemi hareketi + çizimi | Mine | 2 |
-| `bullet.v` | Oyuncu mermisi FSM'si + çizimi | Mine | 5 |
+| `bullet.v` | Oyuncu mermisi FSM'si + çizimi | Mine | 6 |
 | `alien_formation.v` | Uzaylı dizisi + hareket FSM'si | Şefikullah | 3, 7 |
 | `alien_bullet.v`, `lfsr.v` | Uzaylı mermileri, rastgele sayı | Şefikullah | 7 |
 | `sprite_rom.v` | Uzaylı, rakam desenleri | Alperen | 4, 8 |
@@ -199,6 +199,7 @@ Durum kodları `game_fsm.v` içinde `` `GS_TITLE `` 0, `` `GS_PLAY `` 1, `` `GS_
 | `V_DISPLAY` | 240 | frame_tick, hvsync_generator | Görünür satır sayısı |
 | `GROUND_Y` | 230 | renderer.v | Zemin çizgisi satırı (2 satır kalınlık) |
 | `WAIT_FRAMES` | 120 | game_fsm | PLAYER_HIT / LEVEL_CLEAR / GAME_OVER bekleme süresi (≈2 s) |
+| `LAND_Y` | 230 | collision.v | Alttaki canlı satırın alt kenarı buraya inerse aliens_landed |
 
 ## Son test listesi (Tur 9)
 
