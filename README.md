@@ -200,6 +200,8 @@ Durum kodları `game_fsm.v` içinde `` `GS_TITLE `` 0, `` `GS_PLAY `` 1, `` `GS_
 | `GROUND_Y` | 230 | renderer.v | Zemin çizgisi satırı (2 satır kalınlık) |
 | `WAIT_FRAMES` | 120 | game_fsm | PLAYER_HIT / LEVEL_CLEAR / GAME_OVER bekleme süresi (≈2 s) |
 | `LAND_Y` | 230 | collision.v | Alttaki canlı satırın alt kenarı buraya inerse aliens_landed |
+| `SPEED` (oyuncu mermisi) | 4 | bullet.v | Mermi her karede 4 piksel yukarı ilerler. |
+| `START_Y` (oyuncu mermisi) | 212 | bullet.v | Merminin üst pikselinin başlangıç satırı (216 − 4). |
 
 ## Son test listesi (Tur 9)
 
