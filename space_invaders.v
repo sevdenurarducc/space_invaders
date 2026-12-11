@@ -70,7 +70,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
   wire btn_fire  = switches_p1[4];
 
   // ---- Mine - Tur 2: ateş tuşu ----
-  // fire_pulse Tur 5'te mermiye bağlanacak.
+  // fire_pulse başlık ekranında oyunu başlatır, PLAY durumunda ateş eder.
 
   wire btn_fire_db, fire_pulse;
 
@@ -102,6 +102,22 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .vpos(vpos),
     .player_x(player_x),
     .ship_on(ship_on)
+  );
+
+  // ---- Mine - Tur 6: oyuncu mermisi ----
+  wire       pb_active;
+  wire [7:0] pb_x, pb_y;
+  wire       bullet_on;
+
+  bullet bullet_inst(
+    .clk(clk), .reset(reset), .frame_tick(frame_tick),
+    .playing(playing),
+    .fire_pulse(fire_pulse),
+    .hit(pb_hit),
+    .player_x(player_x),
+    .hpos(hpos), .vpos(vpos),
+    .active(pb_active), .x(pb_x), .y(pb_y),
+    .bullet_on(bullet_on)
   );
 
   // TODO (Tur 2-9): modüller sırası gelince buraya bağlanacak.
@@ -162,14 +178,14 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
   // ---- Sevde - Tur 5: çarpışmalar ----
   collision collision_inst(
     .clk(clk), .frame_tick(frame_tick),
-    .pb_active(1'b0),                   // GEÇİCİ: Tur 6'da Mine pb_active'i bağlayacak
-    .pb_x(8'd0), .pb_y(8'd0),           // GEÇİCİ: Tur 6'da Mine pb_x, pb_y
+    .pb_active(pb_active),
+    .pb_x(pb_x), .pb_y(pb_y),
     .form_x(form_x), .form_y(form_y), .alive(alive),
     .ab_active(1'b0),                   // GEÇİCİ: Tur 7'de Şefikullah
     .ab_x(8'd0), .ab_y(8'd0),           // GEÇİCİ: Tur 7'de Şefikullah
     .player_x(player_x),
     .kill(kill), .kill_index(kill_index),
-    .pb_hit(pb_hit),                    // Tur 6'da Mine bullet'ın hit girişine verecek
+    .pb_hit(pb_hit),
     .player_hit(player_hit),
     .aliens_landed(aliens_landed)
   );
@@ -186,7 +202,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .sub_y(sub_y),
     .alien_frame(form_x[1]),
     .ship_on(ship_on),
-    .bullet_on(1'b0),    // Tur 5
+    .bullet_on(bullet_on),
     .ab_on(1'b0),        // Tur 7
     .score_bcd(16'h0000), // Tur 8
     .lives(lives),
