@@ -157,6 +157,38 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
   );
 
   // ---- Sevde - Tur 5: ana oyun FSM'si ----
+    // ---- Şefikullah - Tur 7: rastgele sayı ve uzaylı mermisi ----
+
+  wire [7:0] rnd;
+  wire       ab_active;
+  wire [7:0] ab_x, ab_y;
+  wire       ab_on;
+
+  lfsr lfsr_inst(
+    .clk(clk),
+    .reset(reset),
+    .rnd(rnd)
+  );
+
+  alien_bullet alien_bullet_inst(
+    .clk(clk),
+    .reset(reset),
+    .frame_tick(frame_tick),
+    .playing(playing),
+    .hit(player_hit),
+    .rnd(rnd),
+    .form_x(form_x),
+    .form_y(form_y),
+    .alive(alive),
+    .hpos(hpos),
+    .vpos(vpos),
+    .active(ab_active),
+    .x(ab_x),
+    .y(ab_y),
+    .ab_on(ab_on)
+  );
+
+  
   game_fsm fsm_inst(
     .clk(clk), .reset(reset), .frame_tick(frame_tick),
     .start_btn(fire_pulse),             // Space: başlık ekranında oyunu başlatır
@@ -181,8 +213,8 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .pb_active(pb_active),
     .pb_x(pb_x), .pb_y(pb_y),
     .form_x(form_x), .form_y(form_y), .alive(alive),
-    .ab_active(1'b0),                   // GEÇİCİ: Tur 7'de Şefikullah
-    .ab_x(8'd0), .ab_y(8'd0),           // GEÇİCİ: Tur 7'de Şefikullah
+    .ab_active(ab_active),
+.    ab_x(ab_x), .ab_y(ab_y),          // GEÇİCİ: Tur 7'de Şefikullah
     .player_x(player_x),
     .kill(kill), .kill_index(kill_index),
     .pb_hit(pb_hit),
@@ -203,7 +235,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .alien_frame(form_x[1]),
     .ship_on(ship_on),
     .bullet_on(bullet_on),
-    .ab_on(1'b0),        // Tur 7
+    .ab_on(ab_on),
     .score_bcd(16'h0000), // Tur 8
     .lives(lives),
     .state(state),
