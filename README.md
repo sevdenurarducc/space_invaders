@@ -202,6 +202,9 @@ Durum kodları `game_fsm.v` içinde `` `GS_TITLE `` 0, `` `GS_PLAY `` 1, `` `GS_
 | `LAND_Y` | 230 | collision.v | Alttaki canlı satırın alt kenarı buraya inerse aliens_landed |
 | `SPEED` (oyuncu mermisi) | 4 | bullet.v | Mermi her karede 4 piksel yukarı ilerler. |
 | `START_Y` (oyuncu mermisi) | 212 | bullet.v | Merminin üst pikselinin başlangıç satırı (216 − 4). |
+| `FIRE_GAP` | 60 | alien_bullet.v | İki uzaylı mermisi arası en az bekleme (60 kare ≈ 1 s) |
+| `SPEED` (uzaylı mermisi) | 2 | alien_bullet.v | Uzaylı mermisi karede 2 piksel iner (collision en fazla 8'e güveniyor) |
+| `SEED` | 0xA5 | lfsr.v | LFSR başlangıç değeri (0 olamaz) |
 
 ## Son test listesi (Tur 9)
 
