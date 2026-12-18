@@ -189,6 +189,7 @@ Plandaki Ek A'ya göre eklenenler: `playing` (player, bullet, alien_formation, a
 `next_level` (alien_formation), `aliens_landed` (collision → game_fsm).
 Durum kodları `game_fsm.v` içinde `` `GS_TITLE `` 0, `` `GS_PLAY `` 1, `` `GS_PLAYER_HIT `` 2,
 `` `GS_LEVEL_CLEAR `` 3, `` `GS_GAME_OVER `` 4 olarak tanımlı.
+score'un `alien_row` girişine `kill_index[4:3]` (vurulan uzaylının satırı) bağlanır; formasyonun `alien_row` çıkışı değil.
 
 
 
@@ -198,6 +199,8 @@ Durum kodları `game_fsm.v` içinde `` `GS_TITLE `` 0, `` `GS_PLAY `` 1, `` `GS_
 |---|---|---|---|
 | `V_DISPLAY` | 240 | frame_tick, hvsync_generator | Görünür satır sayısı |
 | `GROUND_Y` | 230 | renderer.v | Zemin çizgisi satırı (2 satır kalınlık) |
+| `HUD_LINE` | 1 | renderer.v | SCORE / LIVES yazı satırı (vpos 8–15) |
+| `MSG_LINE` | 17 | renderer.v | PRESS SPACE / GAME OVER yazı satırı (vpos 136–143) |
 | `WAIT_FRAMES` | 120 | game_fsm | PLAYER_HIT / LEVEL_CLEAR / GAME_OVER bekleme süresi (≈2 s) |
 | `LAND_Y` | 230 | collision.v | Alttaki canlı satırın alt kenarı buraya inerse aliens_landed |
 | `SPEED` (oyuncu mermisi) | 4 | bullet.v | Mermi her karede 4 piksel yukarı ilerler. |
