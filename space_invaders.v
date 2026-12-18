@@ -222,8 +222,15 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .aliens_landed(aliens_landed)
   );
 
+  // ---- Alperen - Tur 8: skor ----
+  wire [15:0] score_bcd;
+  score score_inst(
+    .clk(clk), .reset(reset), .new_game(new_game),
+    .kill(kill), .alien_row(kill_index[4:3]),
+    .score_bcd(score_bcd)
+  );
 
-    // ---- Alperen - Tur 4: görüntü katmanları ----
+  // ---- Alperen - Tur 4, 8: görüntü katmanları ----
   renderer renderer_inst(
     .hpos(hpos),
     .vpos(vpos),
@@ -236,7 +243,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .ship_on(ship_on),
     .bullet_on(bullet_on),
     .ab_on(ab_on),
-    .score_bcd(16'h0000), // Tur 8
+    .score_bcd(score_bcd),
     .lives(lives),
     .state(state),
     .rgb(rgb)
