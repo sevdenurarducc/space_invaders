@@ -20,6 +20,7 @@
 `include "sprite_rom.v"
 `include "renderer.v"
 `include "score.v"
+`include "explosion.v"
 
 module top(clk, reset, hsync, vsync, rgb, switches_p1);
 
@@ -230,6 +231,17 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .score_bcd(score_bcd)
   );
 
+  // ---- Sevde: uzaylı vurulunca patlama efekti ----
+  wire explosion_on;
+  explosion explosion_inst(
+    .clk(clk), .reset(reset), .frame_tick(frame_tick),
+    .new_game(new_game),
+    .kill(kill), .kill_index(kill_index),
+    .form_x(form_x), .form_y(form_y),
+    .hpos(hpos), .vpos(vpos),
+    .explosion_on(explosion_on)
+  );
+
   // ---- Alperen - Tur 4, 8: görüntü katmanları ----
   renderer renderer_inst(
     .hpos(hpos),
@@ -243,6 +255,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .ship_on(ship_on),
     .bullet_on(bullet_on),
     .ab_on(ab_on),
+    .explosion_on(explosion_on),
     .score_bcd(score_bcd),
     .lives(lives),
     .state(state),

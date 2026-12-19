@@ -4,9 +4,9 @@
   renderer.v — owner: Alperen — Round 4, 8
   What it does: Combines layers and draws score, lives and state messages.
   Inputs: hpos, vpos, display_on, in_alien, alien_row, sub_x, sub_y, alien_frame,
-             ship_on, bullet_on, ab_on, score_bcd, lives, state
+             ship_on, bullet_on, ab_on, explosion_on, score_bcd, lives, state
   Outputs: rgb ({b,g,r})
-  Notes: Priority: bullets > text > alien > ship > ground > background.
+  Notes: Priority: bullets > text > explosion > alien > ship > ground > background.
              Alien color depends on formation row. Ground GROUND_Y = 230 (2 rows).
              Text uses 8x8 cells; HUD line 1, message line 17.
 */
@@ -18,6 +18,7 @@ module renderer(
   input  wire [3:0]  sub_x, sub_y,
   input  wire        alien_frame,
   input  wire        ship_on, bullet_on, ab_on,
+  input  wire        explosion_on,     // white burst where an alien was hit
   input  wire [15:0] score_bcd,
   input  wire [1:0]  lives,
   input  wire [2:0]  state,
@@ -113,6 +114,7 @@ module renderer(
   assign rgb = !display_on          ? 3'b000 :
                (bullet_on || ab_on) ? 3'b111 :
                text_on              ? 3'b111 :
+               explosion_on         ? 3'b111 :
                alien_on             ? alien_rgb :
                ship_on              ? 3'b010 :
                ground_on            ? 3'b010 :
