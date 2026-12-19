@@ -1,4 +1,3 @@
-
 `ifndef ALIEN_BULLET_H
 `define ALIEN_BULLET_H
 
@@ -7,16 +6,19 @@
 
   Ne yapar : Rastgele bir sütundaki en alttaki
              canlı uzaylıdan mermi çıkarır.
+             Aynı anda en fazla 3 mermi (3 slot).
 
   Girişler : clk, reset, frame_tick, playing,
              hit, rnd, form_x, form_y, alive,
              hpos, vpos.
 
-  Çıkışlar : active, x, y, ab_on.
+  Çıkışlar : active[2:0], x[23:0], y[23:0], ab_on.
 
-  Notlar   : Aynı anda tek mermi.
-             active = 0: READY
-             active = 1: FLYING
+  Notlar   : Slot i: active[i], x[i*8 +: 8], y[i*8 +: 8].
+             active[i] = 0: READY, 1: FLYING
+             FIRE_GAP karede bir, boş slot varsa
+             ilk boş slottan ateş edilir.
+             hit (gemi vuruldu) tüm mermileri siler.
              Mermi 1x4 piksel.
              Karede 2 piksel aşağı iner.
 */
@@ -31,14 +33,14 @@ module alien_bullet(
     input wire [31:0]  alive,
     input wire [8:0]   hpos, vpos,
 
-    output reg         active,
-    output reg [7:0]   x, y,
+    output reg  [2:0]  active,
+    output reg  [23:0] x, y,
     output wire        ab_on
 );
 
     // 1. Sabitler
 
-    localparam [7:0] FIRE_GAP = 8'd60;
+    localparam [7:0] FIRE_GAP = 8'd30;
     localparam [7:0] SPEED    = 8'd2;
     localparam [7:0] END_Y    = 8'd226;
 
@@ -69,61 +71,66 @@ module alien_bullet(
     wire [7:0] start_y =
         form_y + {2'b00, low_row, 4'd8};
 
-    // 4. Bekleme sayacı ve hareket FSM'si
+    // 4. İlk boş slot
+
+    wire       any_free = ~&active;
+    wire [1:0] free_slot =
+        !active[0] ? 2'd0 :
+        !active[1] ? 2'd1 :
+                     2'd2;
+
+    // 5. Bekleme sayacı ve slotların hareketi
 
     reg [7:0] wait_cnt;
+    integer i;
 
     always @(posedge clk) begin
 
         if (reset || !playing) begin
-            active   <= 1'b0;
+            active   <= 3'b000;
             wait_cnt <= 8'd0;
         end
 
         else if (hit) begin
-            active <= 1'b0;
+            active <= 3'b000;
         end
-
-        // READY
-
-        else if (!active) begin
-
-            if (frame_tick) begin
-
-                if (wait_cnt < FIRE_GAP)
-                    wait_cnt <= wait_cnt + 8'd1;
-
-                else if (col_alive) begin
-                    active   <= 1'b1;
-                    x        <= start_x[7:0];
-                    y        <= start_y;
-                    wait_cnt <= 8'd0;
-                end
-
-            end
-        end
-
-        // FLYING
 
         else if (frame_tick) begin
 
-            if (y >= END_Y)
-                active <= 1'b0;
+            // FLYING: her aktif mermi aşağı iner
+            for (i = 0; i < 3; i = i + 1) begin
+                if (active[i]) begin
+                    if (y[i*8 +: 8] >= END_Y)
+                        active[i] <= 1'b0;
+                    else
+                        y[i*8 +: 8] <= y[i*8 +: 8] + SPEED;
+                end
+            end
 
-            else
-                y <= y + SPEED;
+            // READY: bekleme dolunca boş slottan ateş
+            if (wait_cnt < FIRE_GAP)
+                wait_cnt <= wait_cnt + 8'd1;
+
+            else if (any_free && col_alive) begin
+                active[free_slot]      <= 1'b1;
+                x[free_slot*8 +: 8]    <= start_x[7:0];
+                y[free_slot*8 +: 8]    <= start_y;
+                wait_cnt               <= 8'd0;
+            end
 
         end
     end
 
-    // 5. Merminin çizimi
+    // 6. Mermilerin çizimi
 
-    wire [8:0] dy = vpos - {1'b0, y};
+    wire [8:0] dy0 = vpos - {1'b0, y[7:0]};
+    wire [8:0] dy1 = vpos - {1'b0, y[15:8]};
+    wire [8:0] dy2 = vpos - {1'b0, y[23:16]};
 
     assign ab_on =
-        active &&
-        (hpos == {1'b0, x}) &&
-        (dy < 9'd4);
+        (active[0] && (hpos == {1'b0, x[7:0]})   && (dy0 < 9'd4)) ||
+        (active[1] && (hpos == {1'b0, x[15:8]})  && (dy1 < 9'd4)) ||
+        (active[2] && (hpos == {1'b0, x[23:16]}) && (dy2 < 9'd4));
 
 endmodule
 

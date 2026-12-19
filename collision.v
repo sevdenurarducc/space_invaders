@@ -6,7 +6,7 @@
              uzaylı mermisi -> gemi (player_hit),
              uzaylılar zemine indi mi (aliens_landed).
   Girişler : clk, frame_tick, pb_active, pb_x, pb_y, form_x, form_y, alive,
-             ab_active, ab_x, ab_y, player_x
+             ab_active[2:0], ab_x[23:0], ab_y[23:0], player_x
   Çıkışlar : kill, kill_index, pb_hit, player_hit, aliens_landed
   Notlar   : Hücre = (pb_x - form_x) >> 4, (pb_y - form_y) >> 4 (Şefikullah'ın formülü).
              kill / pb_hit / player_hit: frame_tick'te hesaplanan 1 çevrimlik darbeler.
@@ -20,8 +20,9 @@ module collision(
   input  wire signed [8:0] form_x,
   input  wire [7:0]  form_y,
   input  wire [31:0] alive,
-  input  wire        ab_active,
-  input  wire [7:0]  ab_x, ab_y, player_x,
+  input  wire [2:0]  ab_active,        // 3 uzaylı mermisi slotu
+  input  wire [23:0] ab_x, ab_y,        // slot i: [i*8 +: 8]
+  input  wire [7:0]  player_x,
   output reg         kill,
   output reg  [4:0]  kill_index,
   output wire        pb_hit,
@@ -41,12 +42,23 @@ module collision(
   wire pb_on_alien = pb_active && in_form && alive[idx]
                      && !rel_x[3] && !rel_y[3];          // uzaylının 8x8'i
 
-  // ---------- (2) Uzaylı mermisi -> gemi ----------
-  wire [8:0] ab_dx     = {1'b0, ab_x} - {1'b0, player_x};
-  wire [8:0] ab_top    = {1'b0, ab_y};
-  wire [8:0] ab_bottom = {1'b0, ab_y} + 9'd3;
-  wire ab_on_ship = ab_active && (ab_dx < 9'd16)
-                    && (ab_bottom >= SHIP_Y) && (ab_top <= SHIP_Y + 9'd7);
+  // ---------- (2) Uzaylı mermileri -> gemi ----------
+  // Herhangi bir slotun mermisi gemiye değerse player_hit.
+  function hits_ship;
+    input       act;
+    input [7:0] bx, by, px;
+    reg   [8:0] dx;
+    begin
+      dx = {1'b0, bx} - {1'b0, px};
+      hits_ship = act && (dx < 9'd16)
+                  && ({1'b0, by} + 9'd3 >= SHIP_Y)
+                  && ({1'b0, by} <= SHIP_Y + 9'd7);
+    end
+  endfunction
+
+  wire ab_on_ship = hits_ship(ab_active[0], ab_x[7:0],   ab_y[7:0],   player_x) ||
+                    hits_ship(ab_active[1], ab_x[15:8],  ab_y[15:8],  player_x) ||
+                    hits_ship(ab_active[2], ab_x[23:16], ab_y[23:16], player_x);
 
   // ---------- (1)+(2): karede bir kez, 1 çevrimlik darbe ----------
   always @(posedge clk) begin
