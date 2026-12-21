@@ -20,6 +20,7 @@
 `include "sprite_rom.v"
 `include "renderer.v"
 `include "score.v"
+`include "explosion.v"
 
 module top(clk, reset, hsync, vsync, rgb, switches_p1);
 
@@ -160,8 +161,8 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     // ---- Şefikullah - Tur 7: rastgele sayı ve uzaylı mermisi ----
 
   wire [7:0] rnd;
-  wire       ab_active;
-  wire [7:0] ab_x, ab_y;
+  wire [2:0]  ab_active;              // 3 slot
+  wire [23:0] ab_x, ab_y;             // slot i: [i*8 +: 8]
   wire       ab_on;
 
   lfsr lfsr_inst(
@@ -214,7 +215,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .pb_x(pb_x), .pb_y(pb_y),
     .form_x(form_x), .form_y(form_y), .alive(alive),
     .ab_active(ab_active),
-.    ab_x(ab_x), .ab_y(ab_y),          // GEÇİCİ: Tur 7'de Şefikullah
+    .ab_x(ab_x), .ab_y(ab_y),
     .player_x(player_x),
     .kill(kill), .kill_index(kill_index),
     .pb_hit(pb_hit),
@@ -230,6 +231,17 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .score_bcd(score_bcd)
   );
 
+  // ---- Sevde: uzaylı vurulunca patlama efekti ----
+  wire explosion_on;
+  explosion explosion_inst(
+    .clk(clk), .reset(reset), .frame_tick(frame_tick),
+    .new_game(new_game),
+    .kill(kill), .kill_index(kill_index),
+    .form_x(form_x), .form_y(form_y),
+    .hpos(hpos), .vpos(vpos),
+    .explosion_on(explosion_on)
+  );
+
   // ---- Alperen - Tur 4, 8: görüntü katmanları ----
   renderer renderer_inst(
     .hpos(hpos),
@@ -243,6 +255,7 @@ module top(clk, reset, hsync, vsync, rgb, switches_p1);
     .ship_on(ship_on),
     .bullet_on(bullet_on),
     .ab_on(ab_on),
+    .explosion_on(explosion_on),
     .score_bcd(score_bcd),
     .lives(lives),
     .state(state),
