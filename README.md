@@ -17,6 +17,7 @@ bir önceki kişinin bıraktığı kodu alır, kendi parçasını ekler ve bir s
 - Uzaylılar sağa sola birlikte hareket eder; en dıştaki canlı uzaylılar kenara değince bir adım aşağı inerler, azaldıkça hızlanırlar.
 - Oyuncu ekranın altındaki gemiyi sola/sağa hareket ettirir ve ateş eder.
 - **Aynı anda ekranda yalnızca tek oyuncu mermisi** olabilir; mermi bir şeye çarpmadan veya ekrandan çıkmadan yeniden ateş edilemez.
+- Uzaylılar rastgele bir sütunun en alttaki canlı uzaylısından ateş eder; ekranda **aynı anda en fazla 3 uzaylı mermisi** olabilir.
 - Puanlar: **üst satır 30, ikinci satır 20, alttaki iki satır 10** puan.
 - Oyuncunun **3 canı** vardır. Uzaylı mermisi gemiye çarparsa bir can gider; can kalmayınca oyun biter.
 - **Uzaylılar zemine (zemin çizgisine) inerse oyun hemen biter.**
@@ -24,20 +25,20 @@ bir önceki kişinin bıraktığı kodu alır, kendi parçasını ekler ve bir s
 
 ### Zorunlu özellikler
 
-- [ ] Başlık ekranı, ateş tuşu ile oyun başlar
-- [ ] Gemi hareketi ve tek oyuncu mermisi
-- [ ] 4×8 uzaylı dizisi, yana kayma, aşağı inme ve hızlanma
-- [ ] Uzaylı mermileri (rastgele uzaylıdan)
-- [ ] Çarpışmalar: mermi–uzaylı, uzaylı mermisi–gemi, uzaylılar–zemin
-- [ ] 3 can, BCD skor (10/20/30), ekranda rakamlar
-- [ ] PLAYER_HIT, LEVEL_CLEAR, GAME_OVER durumları
+- [x] Başlık ekranı, ateş tuşu ile oyun başlar
+- [x] Gemi hareketi ve tek oyuncu mermisi
+- [x] 4×8 uzaylı dizisi, yana kayma, aşağı inme ve hızlanma
+- [x] Uzaylı mermileri (rastgele uzaylıdan)
+- [x] Çarpışmalar: mermi–uzaylı, uzaylı mermisi–gemi, uzaylılar–zemin
+- [x] 3 can, BCD skor (10/20/30), ekranda rakamlar
+- [x] PLAYER_HIT, LEVEL_CLEAR, GAME_OVER durumları
 
 ### Vakit kalırsa
 
 - [ ] Ses efektleri
 - [ ] Kalkanlar (sığınaklar)
 - [ ] UFO (bonus gemi)
-- [ ] Patlama efekti
+- [x] Patlama efekti
 
 ## Kim ne yapıyor?
 
@@ -46,10 +47,10 @@ sunumda anlatacağı en az bir FSM'si var.
 
 | Kişi | Sunumda anlatacağı konu | Dosyaları | FSM'si |
 |---|---|---|---|
-| **Sevde** (kaptan) | Sistem mimarisi ve oyun akışı: modüllerin bağlanması, frame_tick, ana oyun FSM'si, çarpışma, canlar | `space_invaders.v`, `frame_tick`, `game_fsm`, `collision`, `lives` | Ana oyun FSM'si |
+| **Sevde** (kaptan) | Sistem mimarisi ve oyun akışı: modüllerin bağlanması, frame_tick, ana oyun FSM'si, çarpışma, canlar, patlama efekti | `space_invaders.v`, `frame_tick`, `game_fsm`, `collision`, `lives`, `explosion` | Ana oyun FSM'si |
 | **Mine** | Oyuncu: tuş girişi, gemi hareketi, oyuncu mermisi | `edge_detect`, `debounce`, `player`, `bullet` | Mermi FSM'si |
 | **Şefikullah** | Uzaylılar: formasyon, hareket ve hızlanma, uzaylı mermileri, seviye geçişi | `alien_formation`, `alien_bullet`, `lfsr` | Uzaylı hareket FSM'si |
-| **Alperen** | Görüntü ve skor: ekran tarama, sprite'lar, çizim öncelikleri, skor, yazılar ve ekranlar | `renderer`, `sprite_rom`, `score` | Ekran durumları (başlık / oyun / GAME OVER) |
+| **Alperen** | Görüntü ve skor: ekran tarama, sprite'lar, çizim öncelikleri, skor, yazılar ve ekranlar | `renderer`, `sprite_rom`, `score` | Ayrı FSM yok; ekranlar `game_fsm`'in durumuna göre çizilir (başlık / oyun / GAME OVER) |
 
 ## Tur takvimi
 
@@ -124,12 +125,13 @@ github.com'da **Add file → Upload files** ile yükleyin.
 | `game_fsm.v` | Ana oyun FSM'si | Sevde | 1, 5 |
 | `collision.v` | Çarpışmalar | Sevde | 5 |
 | `lives.v` | Can sayacı | Sevde | 5 |
+| `explosion.v` | Vurulan uzaylının yerinde kısa patlama efekti | Sevde | 9 |
 | `edge_detect.v`, `debounce.v` | Tuş darbesi, titreşim temizleme | Mine | 2 |
 | `player.v` | Gemi hareketi + çizimi | Mine | 2 |
 | `bullet.v` | Oyuncu mermisi FSM'si + çizimi | Mine | 6 |
 | `alien_formation.v` | Uzaylı dizisi + hareket FSM'si | Şefikullah | 3, 7 |
-| `alien_bullet.v`, `lfsr.v` | Uzaylı mermileri, rastgele sayı | Şefikullah | 7 |
-| `sprite_rom.v` | Uzaylı, rakam desenleri | Alperen | 4, 8 |
+| `alien_bullet.v`, `lfsr.v` | Uzaylı mermileri (en fazla 3), rastgele sayı | Şefikullah | 7 |
+| `sprite_rom.v` | Uzaylı desenleri; aynı dosyada `font_rom` (5×7 rakam ve harfler) | Alperen | 4, 8 |
 | `renderer.v` | Katmanları birleştirip renk üretir | Alperen | 4, 8 |
 | `score.v` | BCD skor sayacı | Alperen | 8 |
 | `test_*.v` | Kişisel test dosyaları (ör. `test_game_fsm_top.v`) | Herkes | — |
@@ -179,10 +181,11 @@ Tur sahibi bir portu gerektiğinde değiştirebilir, ama değişikliği bu tablo
 | `in_alien`, `alien_row/col`, `sub_x/y` | 1, 2, 3, 4, 4 | Şefikullah → Alperen | Pikselin hangi uzaylıda olduğu |
 | `alien_frame` | 1 | `form_x[1]` → renderer | Uzaylı animasyon karesi, her yatay adımda değişir |
 | `kill`, `kill_index` | 1, 5 | Sevde → Şefikullah, Alperen | Vurulan uzaylı (skor da artar) |
-| `ab_active`, `ab_x`, `ab_y`, `ab_on` | 1, 8, 8, 1 | Şefikullah → Sevde, Alperen | Uzaylı mermisi |
+| `ab_active`, `ab_x`, `ab_y`, `ab_on` | 3, 24, 24, 1 | Şefikullah → Sevde, Alperen | Uzaylı mermileri: 3 slot, slot i için `active[i]`, `x[i*8 +: 8]`, `y[i*8 +: 8]` |
 | `player_hit`, `lives` | 1, 2 | Sevde → hepsi | Gemi vuruldu, kalan can |
 | `aliens_landed` | 1 | Sevde (collision) → game_fsm | Uzaylılar zemine indi, oyun biter |
 | `score_bcd` | 16 | Alperen (score) → renderer | Skor (4 hane BCD) |
+| `explosion_on` | 1 | Sevde (explosion) → renderer | Bu piksel patlamanın parçası |
 | `rgb` | 3 | renderer → çıkış | Piksel rengi `{b,g,r}` |
 
 Plandaki Ek A'ya göre eklenenler: `playing` (player, bullet, alien_formation, alien_bullet),
@@ -205,25 +208,26 @@ score'un `alien_row` girişine `kill_index[4:3]` (vurulan uzaylının satırı) 
 | `LAND_Y` | 230 | collision.v | Alttaki canlı satırın alt kenarı buraya inerse aliens_landed |
 | `SPEED` (oyuncu mermisi) | 4 | bullet.v | Mermi her karede 4 piksel yukarı ilerler. |
 | `START_Y` (oyuncu mermisi) | 212 | bullet.v | Merminin üst pikselinin başlangıç satırı (216 − 4). |
-| `FIRE_GAP` | 60 | alien_bullet.v | İki uzaylı mermisi arası en az bekleme (60 kare ≈ 1 s) |
+| `FIRE_GAP` | 30 | alien_bullet.v | İki uzaylı mermisi arası en az bekleme (30 kare ≈ 0,5 s) |
 | `SPEED` (uzaylı mermisi) | 2 | alien_bullet.v | Uzaylı mermisi karede 2 piksel iner (collision en fazla 8'e güveniyor) |
 | `SEED` | 0xA5 | lfsr.v | LFSR başlangıç değeri (0 olamaz) |
+| `DURATION` | 15 | explosion.v | Patlamanın ekranda kaldığı kare sayısı (≈0,25 s) |
 
 ## Son test listesi (Tur 9)
 
 | # | Test | Tamam |
 |---|---|---|
-| 1 | Oyun TITLE ekranıyla açılıyor; ateş tuşu oyunu başlatıyor | ☐ |
-| 2 | Gemi sola/sağa gidiyor, kenarlardan çıkmıyor | ☐ |
-| 3 | Aynı anda tek oyuncu mermisi var; mermi üstte kayboluyor | ☐ |
-| 4 | Mermi uzaylıyı öldürüyor; doğru uzaylı kayboluyor; skor doğru artıyor (10/20/30) | ☐ |
-| 5 | Uzaylılar kenara değince aşağı inip yön değiştiriyor; azaldıkça hızlanıyor | ☐ |
-| 6 | Uzaylı mermisi gemiyi vurunca can azalıyor, kısa bekleme sonra oyun devam ediyor | ☐ |
-| 7 | Uzaylılar zemine inince oyun bitiyor | ☐ |
-| 8 | Tüm uzaylılar ölünce yeni dalga geliyor | ☐ |
-| 9 | Canlar bitince GAME OVER; son skor görünüyor; ateş tuşu yeni oyun başlatıyor | ☐ |
-| 10 | Yeni oyunda skor, can ve formasyon sıfırlanıyor | ☐ |
-| 11 | 5 dakika kesintisiz oynanınca görsel bozulma veya donma yok | ☐ |
+| 1 | Oyun TITLE ekranıyla açılıyor; ateş tuşu oyunu başlatıyor | ☑ |
+| 2 | Gemi sola/sağa gidiyor, kenarlardan çıkmıyor | ☑ |
+| 3 | Aynı anda tek oyuncu mermisi var; mermi üstte kayboluyor | ☑ |
+| 4 | Mermi uzaylıyı öldürüyor; doğru uzaylı kayboluyor; skor doğru artıyor (10/20/30) | ☑ |
+| 5 | Uzaylılar kenara değince aşağı inip yön değiştiriyor; azaldıkça hızlanıyor | ☑ |
+| 6 | Uzaylı mermisi gemiyi vurunca can azalıyor, kısa bekleme sonra oyun devam ediyor | ☑ |
+| 7 | Uzaylılar zemine inince oyun bitiyor | ☑ |
+| 8 | Tüm uzaylılar ölünce yeni dalga geliyor | ☑ |
+| 9 | Canlar bitince GAME OVER; son skor görünüyor; ateş tuşu yeni oyun başlatıyor | ☑ |
+| 10 | Yeni oyunda skor, can ve formasyon sıfırlanıyor | ☑ |
+| 11 | 5 dakika kesintisiz oynanınca görsel bozulma veya donma yok | ☑ |
 
 ## Controls
 
